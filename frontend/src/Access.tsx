@@ -18,10 +18,6 @@ const options = [["spaced", "Espacement augmenté entre les lettres et les ligne
 
 export default function Access({ a, set }: { a: Settings; set: (s: Settings) => void }) {
   function listen() {
-    if (typeof window.speechSynthesis === "undefined") {
-      window.alert("La lecture audio n'est pas disponible sur ce navigateur.");
-      return;
-    }
     window.speechSynthesis.cancel();
     const message = new SpeechSynthesisUtterance("Bienvenue dans ton espace d'apprentissage inclusif. Tu peux agrandir le texte, augmenter l'espacement, choisir une police lisible et écouter les consignes. Choisis les adaptations qui te facilitent l'apprentissage.");
     message.lang = "fr-FR";
@@ -29,7 +25,7 @@ export default function Access({ a, set }: { a: Settings; set: (s: Settings) => 
   }
 
   function stopListening() {
-    if (typeof window.speechSynthesis !== "undefined") window.speechSynthesis.cancel();
+    window.speechSynthesis.cancel();
   }
 
   return (
