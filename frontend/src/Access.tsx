@@ -18,7 +18,7 @@ const options = [["spaced", "Espacement augmenté entre les lettres et les ligne
 
 export default function Access({ a, set }: { a: Settings; set: (s: Settings) => void }) {
   function listen() {
-    if (!("speechSynthesis" in window)) {
+    if (typeof window.speechSynthesis === "undefined") {
       window.alert("La lecture audio n'est pas disponible sur ce navigateur.");
       return;
     }
@@ -29,7 +29,7 @@ export default function Access({ a, set }: { a: Settings; set: (s: Settings) => 
   }
 
   function stopListening() {
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (typeof window.speechSynthesis !== "undefined") window.speechSynthesis.cancel();
   }
 
   return (
