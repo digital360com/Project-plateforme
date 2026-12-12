@@ -26,4 +26,6 @@ def profile(s, uid: str) -> dict:
         progress=round(100 * sum(known) / len(known)) if known else 0,
         exercises=len(attempts),
         activities=[dict(skill=skills[a.skill]["label"], level=a.level, correct=a.correct) for a in attempts[-5:][::-1]],
+        study_plan=[item for item in last.result.get("study_plan", []) if skills[item["skill"]]["status"] != "acquise"],
+        estimated_minutes=sum(item["duration_minutes"] for item in last.result.get("study_plan", []) if skills[item["skill"]]["status"] != "acquise"),
     )
