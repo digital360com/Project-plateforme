@@ -1,0 +1,41 @@
+name: Extract SCIENCE BOOST prototype
+
+on:
+  push:
+    paths:
+      - "science-boost-final.zip"
+      - ".github/workflows/extract-science-boost.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Extract prototype archive
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip rsync
+          mkdir -p /tmp/science-boost
+          unzip -o science-boost-final.zip -d /tmp/science-boost
+          if [ -d "/tmp/science-boost/science-boost" ]; then
+            rsync -a "/tmp/science-boost/science-boost/" "./" --exclude=".git/"
+          else
+            echo "Expected folder science-boost was not found in the ZIP."
+            find /tmp/science-boost -maxdepth 3 -type f | head -80
+            exit 1
+          fi
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No extracted file changes to commit."
+          else
+            git commit -m "Extract SCIENCE BOOST prototype"
+            git push
+          fi
