@@ -32,3 +32,15 @@ def test_retour_pedagogique_si_reponse_correcte():
     assert result["correct"] is True
     assert "Bravo" in result["message"]
     assert result["next_level"] == 2
+
+
+def test_plan_personnalise_est_ordonne_et_explicable():
+    answers = {q["id"]: q["answer"] for q in QUESTIONS}
+    answers.update(f1="4/5", f2="2/6", p1="14", p2="202", p3="50")
+    result = diagnose(answers)
+    assert result["roots"] == ["frac"]
+    assert [step["skill"] for step in result["study_plan"]] == ["frac", "prop"]
+    assert result["study_plan"][0]["priority"] == "prioritaire"
+    assert result["study_plan"][0]["duration_minutes"] > 0
+    assert result["estimated_minutes"] == sum(x["duration_minutes"] for x in result["study_plan"])
+    assert result["study_plan"][0]["activity_sequence"]
