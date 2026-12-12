@@ -1,7 +1,82 @@
 @import "tailwindcss";
-button,input{min-height:44px}
-.simple svg[aria-hidden], .simple .shadow { box-shadow: none; }
-.simple svg[aria-hidden] { display: none; }
-.high-contrast section, .high-contrast article, .high-contrast details, .high-contrast form { border: 2px solid #000; }
-.high-contrast button { background: #000 !important; color: #fff !important; border: 2px solid #fff; outline: 1px solid #000; }
-.high-contrast button[aria-pressed="true"] { text-decoration: underline; }
+
+/* Cibles tactiles adaptées aux écrans mobiles. */
+button,
+input,
+select,
+textarea {
+  min-height: 44px;
+}
+
+/* Navigation clavier : le focus reste toujours visible. */
+:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Préférences d'accessibilité de l'espace DYS. */
+.simple svg[aria-hidden="true"] {
+  display: none;
+}
+
+.simple .shadow,
+.simple .shadow-sm,
+.simple .shadow-lg {
+  box-shadow: none !important;
+}
+
+.simple * {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+.high-contrast {
+  color: #000 !important;
+  background: #fff !important;
+}
+
+.high-contrast section,
+.high-contrast article,
+.high-contrast details,
+.high-contrast form {
+  border: 2px solid #000;
+}
+
+.high-contrast a {
+  color: #0000a8 !important;
+  text-decoration: underline;
+}
+
+.high-contrast button {
+  background: #000 !important;
+  color: #fff !important;
+  border: 2px solid #fff;
+  outline: 1px solid #000;
+}
+
+.high-contrast button[aria-pressed="true"] {
+  text-decoration: underline;
+}
+
+.high-contrast input,
+.high-contrast select,
+.high-contrast textarea {
+  color: #000 !important;
+  background: #fff !important;
+  border: 2px solid #000 !important;
+}
+
+/* Respecte le réglage système de réduction des animations. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
