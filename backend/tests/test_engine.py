@@ -15,3 +15,20 @@ def test_une_seule_erreur_ne_conclut_pas():
 def test_adaptation():
     assert check("frac", 1, "5")["next_level"] == 2
     assert check("frac", 2, "0")["next_level"] == 1
+
+
+def test_retour_pedagogique_en_cas_erreur():
+    from app.engine import exercise
+    ex = exercise("frac", 1)
+    assert ex["objective"]
+    assert ex["strategy"]
+    result = check("frac", 1, "mauvaise réponse")
+    assert result["correct"] is False
+    assert "Réponse attendue" in result["correction"]
+    assert result["next_level"] == 1
+
+def test_retour_pedagogique_si_reponse_correcte():
+    result = check("frac", 1, "5")
+    assert result["correct"] is True
+    assert "Bravo" in result["message"]
+    assert result["next_level"] == 2
