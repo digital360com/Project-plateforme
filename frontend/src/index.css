@@ -1,0 +1,7 @@
+@import "tailwindcss";
+button,input{min-height:44px}
+.simple svg[aria-hidden], .simple .shadow { box-shadow: none; }
+.simple svg[aria-hidden] { display: none; }
+.high-contrast section, .high-contrast article, .high-contrast details, .high-contrast form { border: 2px solid #000; }
+.high-contrast button { background: #000 !important; color: #fff !important; border: 2px solid #fff; outline: 1px solid #000; }
+.high-contrast button[aria-pressed="true"] { text-decoration: underline; }
