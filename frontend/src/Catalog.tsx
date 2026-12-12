@@ -1,41 +1,17 @@
 import { useEffect, useState } from "react";
 import { api, upload } from "./api";
-
-type Item = { id: number; validated: boolean; niveau: string; matiere: string; chapitre: string; lecon: string; competence: string; prerequis: string; activite: string; evaluation: string };
-
-export default function Catalog({ teacher }: { teacher: boolean }) {
-  const [items, setItems] = useState<Item[]>([]);
-  const [subject, setSubject] = useState("");
-  const [note, setNote] = useState("");
-  const fail = (e: Error) => setNote(e.message);
-  const load = () => api<Item[]>("/catalog").then(setItems).catch(fail);
-  useEffect(() => { load(); }, []);
-
-  async function send(file?: File) {
-    if (!file) return;
-    const form = new FormData();
-    form.set("file", file);
-    await upload<{ imported: number }>("/catalog/import", form).then((r) => { setNote(`${r.imported} contenus importés, à valider.`); load(); }).catch(fail);
-  }
-  const shown = items.filter((i) => !subject || i.matiere === subject);
-  return (
-    <section className="space-y-3 rounded-2xl bg-white p-5 shadow">
-      <h2 className="text-xl font-bold">Catalogue</h2>
-      {teacher && <label className="block">Importer un CSV<input type="file" accept=".csv" className="block" onChange={(e) => { send(e.target.files?.[0]); e.target.value = ""; }} /></label>}
-      <p role="status">{note}</p>
-      <label className="block">Matière
-        <select className="block rounded-xl border p-3" value={subject} onChange={(e) => setSubject(e.target.value)}>
-          <option value="">Toutes</option><option>Mathématiques</option><option>Physique-chimie</option><option>SVT</option>
-        </select>
-      </label>
-      {!shown.length && <p>Aucun contenu validé.</p>}
-      {shown.map((i) => (
-        <details key={i.id} className="border-t pt-2">
-          <summary>{i.niveau} · {i.matiere} · {i.chapitre}{!i.validated && " (à valider)"}</summary>
-          <p>Leçon : {i.lecon}. Compétence : {i.competence}. Prérequis : {i.prerequis}. Activité : {i.activite}. Évaluation : {i.evaluation}.</p>
-          {teacher && !i.validated && <button className="rounded-xl bg-blue-600 px-4 text-white" onClick={() => api(`/catalog/${i.id}/validate`, {}).then(load).catch(fail)}>Valider</button>}
-        </details>
-      ))}
-    </section>
-  );
+type Item={id:number;validated:boolean;niveau:string;matiere:string;chapitre:string;lecon:string;competence:string;prerequis:string;activite:string;evaluation:string};
+const colors:Record<string,string>={"Mathématiques":"bg-rose-50 text-rose-700","Physique-chimie":"bg-sky-50 text-sky-700","SVT":"bg-emerald-50 text-emerald-700"};
+export default function Catalog({teacher}:{teacher:boolean}){
+ const[items,setItems]=useState<Item[]>([]);const[subject,setSubject]=useState("");const[note,setNote]=useState("");const[busy,setBusy]=useState(false);
+ const fail=(e:Error)=>setNote(e.message);const load=()=>api<Item[]>("/catalog").then(setItems).catch(fail);useEffect(()=>{load();},[]);
+ async function send(file?:File){if(!file)return;const form=new FormData();form.set("file",file);setBusy(true);try{const r=await upload<{imported:number}>("/catalog/import",form);setNote(r.imported+" contenus importés, à valider.");load();}catch(e){fail(e as Error);}finally{setBusy(false);}}
+ const shown=items.filter(i=>(!subject||i.matiere===subject)&&(teacher||i.validated));
+ return <div className="space-y-5">
+  <section className="rounded-3xl bg-gradient-to-r from-[#17105f] to-[#0879c9] p-6 text-white"><p className="text-xs font-bold uppercase tracking-widest text-cyan-200">Bibliothèque pédagogique</p><h2 className="mt-2 text-2xl font-extrabold">Matières & chapitres</h2><p className="mt-2 text-sm text-blue-100">Retrouvez les ressources disponibles par matière et par chapitre.</p></section>
+  <section className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border bg-white p-4 shadow-sm"><label className="min-w-[190px] flex-1 text-sm font-semibold">Filtrer par matière<select className="mt-1 block w-full rounded-xl border p-3 font-normal" value={subject} onChange={e=>setSubject(e.target.value)}><option value="">Toutes les matières</option><option>Mathématiques</option><option>Physique-chimie</option><option>SVT</option></select></label>{teacher&&<label className="text-sm font-semibold">Importer un CSV<input type="file" accept=".csv" className="mt-1 block max-w-full text-sm" disabled={busy} onChange={e=>{send(e.target.files?.[0]);e.target.value="";}}/></label>}</section>
+  {note&&<p role="status" className="rounded-xl bg-blue-50 p-3 text-sm text-blue-800">{busy?"Import en cours…":note}</p>}
+  <div className="flex items-center justify-between"><h3 className="font-bold">Ressources disponibles</h3><span className="text-sm text-slate-500">{shown.length} résultat(s)</span></div>
+  {!shown.length?<div className="rounded-2xl border border-dashed bg-white p-8 text-center"><p className="font-semibold">Aucune ressource à afficher</p><p className="mt-1 text-sm text-slate-500">{teacher?"Importez un catalogue CSV ou modifiez le filtre.":"Les ressources validées par l’enseignant apparaîtront ici."}</p></div>:<div className="grid gap-4 md:grid-cols-2">{shown.map(i=><article key={i.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="flex flex-wrap items-center justify-between gap-2"><span className={"rounded-full px-3 py-1 text-xs font-bold "+(colors[i.matiere]??"bg-slate-100 text-slate-700")}>{i.matiere}</span><span className="text-xs text-slate-500">{i.niveau}</span></div><h4 className="mt-3 text-lg font-bold">{i.chapitre}</h4><p className="mt-1 text-sm text-slate-600">{i.lecon}</p><div className="mt-4 space-y-2 text-sm"><p><b>Compétence :</b> {i.competence}</p><p><b>Prérequis :</b> {i.prerequis}</p><p><b>Activité :</b> {i.activite}</p><p><b>Évaluation :</b> {i.evaluation}</p></div>{teacher&&!i.validated&&<div className="mt-4 flex items-center justify-between gap-2 border-t pt-3"><span className="text-xs font-semibold text-amber-700">En attente de validation</span><button className="rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white" onClick={()=>api("/catalog/"+i.id+"/validate",{}).then(load).catch(fail)}>Valider la ressource</button></div>}</article>)}</div>}
+ </div>;
 }
