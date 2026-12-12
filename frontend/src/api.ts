@@ -1,6 +1,7 @@
 export type Question = { id: string; skill: string; text: string; choices: string[] | null };
 export type Skill = { label: string; prereqs: string[]; mastery: number | null; confidence: string; status: string; errors: string[] };
-export type StudyStep = { skill: string; title: string; step: number; priority: string; reason: string; duration_minutes: number; objective: string; success_criteria: string; prerequisites: string[]; activity_sequence: string[] };\nexport type Result = { score: number; total: number; skills: Record<string, Skill>; roots: string[]; path: string[]; study_plan: StudyStep[]; estimated_minutes: number; completion_message: string };
+export type StudyStep = { skill: string; title: string; step: number; priority: string; reason: string; duration_minutes: number; objective: string; success_criteria: string; prerequisites: string[]; activity_sequence: string[] };
+export type Result = { score: number; total: number; skills: Record<string, Skill>; roots: string[]; path: string[]; study_plan: StudyStep[]; estimated_minutes: number; completion_message: string };
 export type Exercise = { skill: string; level: number; explanation: string; alternative: string; example: string; question: string };
 export type Check = { correct: boolean; next_level: number; completed: boolean };
 
