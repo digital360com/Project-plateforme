@@ -28,7 +28,7 @@ export default function App() {
       setPage(m.role === "enseignant" ? "classe" : "tableau");
     } catch { setError("Connexion impossible : vérifiez le code et que le serveur est lancé."); }
   }
-  const tabs = !me ? [["accueil", "Accueil"], ["connexion", "Connexion"], ["acces", "Accessibilité"]] : me.role === "enseignant" ? [["classe", "Ma classe"], ["studio", "Studio"], ["labs", "Laboratoires"], ["catalogue", "Catalogue"], ["acces", "Accessibilité"]] : [["tableau", "Tableau de bord"], ["diagnostic", "Diagnostic"], ["bot", "ScienceBot"], ["cours", "Mes ressources"], ["labs", "Laboratoires"], ["catalogue", "Catalogue"], ["acces", "Accessibilité"]];
+  const tabs = !me ? [["accueil", "Accueil"], ["connexion", "Connexion"], ["acces", "Espace DYS & accessibilité"]] : me.role === "enseignant" ? [["classe", "Ma classe"], ["studio", "Studio"], ["labs", "Laboratoires"], ["catalogue", "Catalogue"], ["acces", "Espace DYS & accessibilité"]] : [["tableau", "Tableau de bord"], ["diagnostic", "Diagnostic"], ["bot", "ScienceBot"], ["cours", "Mes ressources"], ["labs", "Laboratoires"], ["catalogue", "Catalogue"], ["acces", "Espace DYS & accessibilité"]];
 
   return (
     <main style={{ fontSize: `${a.size}%`, fontFamily: a.readable ? "Verdana, Arial, sans-serif" : undefined, lineHeight: a.spaced ? 2 : undefined, letterSpacing: a.spaced ? "0.06em" : undefined }}
