@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { api, type Skill } from "./api";
 const card="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm";
-type PlanStep={skill:string;title:string;step:number;priority:string;reason:string;duration_minutes:number;objective:string;success_criteria:string;activity_sequence:string[]};\ntype Profile={skills:Record<string,Skill&{initial:number|null}>;path:string[];progress:number;exercises:number;diagnostic:{score:number;total:number}|null;activities:{skill:string;level:number;correct:boolean}[];study_plan:PlanStep[];estimated_minutes:number};
+type PlanStep={skill:string;title:string;step:number;priority:string;reason:string;duration_minutes:number;objective:string;success_criteria:string;activity_sequence:string[]};
+type Profile={skills:Record<string,Skill&{initial:number|null}>;path:string[];progress:number;exercises:number;diagnostic:{score:number;total:number}|null;activities:{skill:string;level:number;correct:boolean}[];study_plan:PlanStep[];estimated_minutes:number};
 type ClassData={classe:string;students:(Profile&{id:string;name:string})[];gaps:Record<string,{label:string;students:string[]}>;groups:Record<string,string[]>};
 function Bar({value}:{value:number}){return <div className="h-2.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-gradient-to-r from-blue-600 to-violet-600" style={{width:Math.max(0,Math.min(100,value))+"%"}}/></div>}
 function Skills({p}:{p:Profile}){return <div className="space-y-4">{Object.entries(p.skills).map(([id,s])=><div key={id}><div className="mb-1 flex justify-between gap-2 text-sm"><b>{s.label}</b><span className="text-slate-500">{s.mastery===null?"Non évaluée":Math.round(s.mastery*100)+" % · "+s.status}</span></div><Bar value={(s.mastery??0)*100}/></div>)}</div>}
