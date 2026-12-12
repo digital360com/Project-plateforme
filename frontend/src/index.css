@@ -80,3 +80,67 @@ textarea {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Adaptations globales activées depuis l'espace DYS. */
+.access-readable,
+.access-readable body {
+  font-family: Verdana, Arial, sans-serif !important;
+}
+
+.access-spaced,
+.access-spaced body {
+  letter-spacing: 0.045em;
+  line-height: 1.85 !important;
+}
+
+.access-spaced p,
+.access-spaced li,
+.access-spaced label,
+.access-spaced button {
+  line-height: 1.85;
+}
+
+.access-readable h1,
+.access-readable h2,
+.access-readable h3,
+.access-readable p,
+.access-readable label,
+.access-readable button {
+  font-family: Verdana, Arial, sans-serif !important;
+}
+
+/* Contraste étendu aux composants fréquemment utilisés. */
+.high-contrast,
+.high-contrast body {
+  color: #000 !important;
+  background: #fff !important;
+}
+
+.high-contrast [class*="bg-blue-"],
+.high-contrast [class*="bg-violet-"],
+.high-contrast [class*="bg-gradient-"] {
+  background: #fff !important;
+  color: #000 !important;
+}
+
+.high-contrast [class*="text-white"],
+.high-contrast [class*="text-blue-"],
+.high-contrast [class*="text-violet-"],
+.high-contrast [class*="text-slate-"] {
+  color: #000 !important;
+}
+
+.high-contrast button {
+  background: #000 !important;
+  color: #fff !important;
+  border: 2px solid #000 !important;
+}
+
+.high-contrast input,
+.high-contrast select,
+.high-contrast textarea {
+  color: #000 !important;
+  background: #fff !important;
+  border: 2px solid #000 !important;
+}
