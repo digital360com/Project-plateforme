@@ -1,72 +1,35 @@
 import { useEffect, useState } from "react";
 import { api, type Skill } from "./api";
-
-const card = "rounded-2xl bg-white p-5 shadow";
-type Profile = { skills: Record<string, Skill & { initial: number | null }>; path: string[]; progress: number; exercises: number; diagnostic: { score: number; total: number } | null; activities: { skill: string; level: number; correct: boolean }[] };
-type ClassData = { classe: string; students: (Profile & { id: string; name: string })[]; gaps: Record<string, { label: string; students: string[] }>; groups: Record<string, string[]> };
-
-function Bars({ p }: { p: Profile }) {
-  return <>{Object.entries(p.skills).map(([id, s]) => (
-    <div key={id}>
-      <p>{s.label} : {s.mastery === null ? "non évaluée" : `${Math.round(s.mastery * 100)} %, ${s.status}`}{s.initial !== null && s.initial !== s.mastery && ` (au diagnostic : ${Math.round(s.initial * 100)} %)`}</p>
-      <div className="h-3 rounded bg-slate-200"><div className={`h-3 rounded ${s.status === "acquise" ? "bg-green-600" : "bg-orange-500"}`} style={{ width: `${(s.mastery ?? 0) * 100}%` }} /></div>
-    </div>
-  ))}</>;
+const card="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm";
+type Profile={skills:Record<string,Skill&{initial:number|null}>;path:string[];progress:number;exercises:number;diagnostic:{score:number;total:number}|null;activities:{skill:string;level:number;correct:boolean}[]};
+type ClassData={classe:string;students:(Profile&{id:string;name:string})[];gaps:Record<string,{label:string;students:string[]}>;groups:Record<string,string[]>};
+function Bar({value}:{value:number}){return <div className="h-2.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-gradient-to-r from-blue-600 to-violet-600" style={{width:Math.max(0,Math.min(100,value))+"%"}}/></div>}
+function Skills({p}:{p:Profile}){return <div className="space-y-4">{Object.entries(p.skills).map(([id,s])=><div key={id}><div className="mb-1 flex justify-between gap-2 text-sm"><b>{s.label}</b><span className="text-slate-500">{s.mastery===null?"Non évaluée":Math.round(s.mastery*100)+" % · "+s.status}</span></div><Bar value={(s.mastery??0)*100}/></div>)}</div>}
+function Stat({label,value,detail,icon}:{label:string;value:string;detail:string;icon:string}){return <article className="rounded-2xl border bg-white p-4 shadow-sm"><div className="flex justify-between text-sm text-slate-500"><span>{label}</span><span className="text-xl text-blue-700">{icon}</span></div><p className="mt-2 text-2xl font-extrabold">{value}</p><p className="mt-1 text-xs text-slate-500">{detail}</p></article>}
+export function Student({start}:{start:()=>void}){
+ const[p,setP]=useState<Profile>();const[error,setError]=useState("");
+ useEffect(()=>{api<Profile>("/me").then(setP).catch(e=>setError(e.message));},[]);
+ if(error)return <p role="alert" className={card}>{error}</p>;if(!p)return <p className={card}>Chargement du tableau de bord…</p>;
+ const count=Object.keys(p.skills).length;const next=p.path.length?p.skills[p.path[0]]?.label:null;
+ return <div className="space-y-5">
+  <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#17105f] via-[#24218d] to-[#0879c9] p-6 text-white shadow-lg md:p-8"><div className="absolute -right-12 -top-16 h-56 w-56 rounded-full border-[28px] border-white/10"/><div className="relative flex flex-wrap items-center justify-between gap-5"><div className="max-w-xl"><p className="text-xs font-bold uppercase tracking-widest text-cyan-200">Ton espace d’apprentissage</p><h2 className="mt-2 text-2xl font-extrabold md:text-3xl">{p.diagnostic?"Continue tes progrès !":"Prêt à découvrir ton niveau ?"}</h2><p className="mt-2 text-sm text-blue-100">{p.diagnostic?"Chaque activité te rapproche d’une meilleure maîtrise des sciences.":"Commence par le diagnostic pour identifier les notions à renforcer."}</p><button onClick={start} className="mt-5 rounded-xl bg-white px-5 py-3 text-sm font-bold text-blue-950">{p.diagnostic?"Revoir mon parcours":"Passer le diagnostic"} →</button></div><div className="grid h-28 w-28 place-items-center rounded-full border-[8px] border-cyan-300 bg-white/10"><div className="text-center"><strong className="block text-2xl">{p.progress}%</strong><span className="text-xs text-blue-100">Progression</span></div></div></div></section>
+  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><Stat label="Progression globale" value={p.progress+"%"} detail="Compétences suivies" icon="↗"/><Stat label="Exercices réalisés" value={String(p.exercises)} detail="Activités enregistrées" icon="✓"/><Stat label="Compétences suivies" value={String(count)} detail="Dans ton parcours" icon="◎"/><Stat label="Dernier diagnostic" value={p.diagnostic?p.diagnostic.score+"/"+p.diagnostic.total:"À faire"} detail={p.diagnostic?"Résultat enregistré":"Aucun résultat disponible"} icon="▤"/></div>
+  <div className="grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(260px,.8fr)]"><div className="space-y-5">
+   <section className={card}><div className="mb-4"><p className="text-xs font-bold uppercase tracking-widest text-blue-700">Suivi pédagogique</p><h3 className="mt-1 text-lg font-bold">Mes compétences</h3></div>{p.diagnostic?<Skills p={p}/>:<p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">Les compétences apparaîtront ici après ton premier diagnostic.</p>}</section>
+   <section className={card}><h3 className="text-lg font-bold">Activités récentes</h3>{p.activities.length?<div className="mt-3 divide-y">{p.activities.slice().reverse().map((a,i)=><div key={i} className="flex items-center justify-between gap-3 py-3"><div><p className="font-semibold">{a.skill}</p><p className="text-xs text-slate-500">Exercice · Niveau {a.level}</p></div><span className={a.correct?"rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700":"rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700"}>{a.correct?"Réussi":"À retravailler"}</span></div>)}</div>:<p className="mt-2 text-sm text-slate-500">Tes activités réalisées seront affichées ici.</p>}</section>
+  </div><aside className="space-y-5"><section className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-blue-50 p-5"><p className="text-xs font-bold uppercase tracking-widest text-violet-700">Prochaine étape</p><h3 className="mt-2 text-lg font-bold">{next?"Renforcer une notion":"Lancer ton diagnostic"}</h3><p className="mt-2 text-sm text-slate-600">{next?"Compétence recommandée : "+next+".":"Le diagnostic permettra de construire un parcours adapté à tes réponses."}</p><button onClick={start} className="mt-4 w-full rounded-xl bg-violet-700 px-4 py-3 text-sm font-semibold text-white">Accéder à mon parcours</button></section><section className={card}><h3 className="font-bold">Mes raccourcis</h3><div className="mt-3 grid gap-2"><button onClick={start} className="rounded-xl border p-3 text-left text-sm font-semibold">◎ Diagnostic et remédiation →</button><p className="rounded-xl border p-3 text-sm text-slate-600">⚗ Laboratoires virtuels : accessibles depuis le menu.</p><p className="rounded-xl border p-3 text-sm text-slate-600">◉ Accessibilité : adapte l’affichage depuis l’espace DYS.</p></div></section></aside></div>
+ </div>;
 }
-
-export function Student({ start }: { start: () => void }) {
-  const [p, setP] = useState<Profile>();
-  const [error, setError] = useState("");
-  useEffect(() => { api<Profile>("/me").then(setP).catch((e) => setError(e.message)); }, []);
-  if (error) return <p role="alert" className={card}>{error}</p>;
-  if (!p) return <p>Chargement…</p>;
-  if (!p.diagnostic) return <section className={card}><p>Aucun diagnostic pour l'instant.</p><button className="rounded-xl bg-blue-600 px-5 text-white" onClick={start}>Passer le diagnostic</button></section>;
-  const badges = ["Premier diagnostic", ...(p.exercises >= 3 ? ["3 exercices réalisés"] : []), ...(Object.values(p.skills).some((s) => s.initial !== null && s.mastery! > s.initial) ? ["En progrès"] : [])];
-  return (
-    <div className="space-y-4">
-      <section className={card + " space-y-3"}>
-        <h2 className="text-xl font-bold">Ma progression : {p.progress} %</h2>
-        <p>Dernier diagnostic : {p.diagnostic.score} / {p.diagnostic.total}. Objectif de la semaine : {Math.min(p.exercises, 5)} / 5 exercices.</p>
-        <Bars p={p} />
-        <p>Badges : {badges.join(" · ")}</p>
-      </section>
-      <section className={card}>
-        <h3 className="font-bold">Recommandation</h3>
-        <p>{p.path.length ? `Reprends d'abord : ${p.skills[p.path[0]].label}. Ouvre l'onglet Diagnostic pour ton parcours.` : "Aucune lacune confirmée à travailler."}</p>
-        <h3 className="mt-3 font-bold">Activités récentes</h3>
-        {p.activities.length ? p.activities.map((a, i) => <p key={i}>{a.skill}, niveau {a.level} : {a.correct ? "réussi" : "à retravailler"}</p>) : <p>Aucune activité.</p>}
-      </section>
-    </div>
-  );
-}
-
-export function Teacher() {
-  const [d, setD] = useState<ClassData>();
-  const [error, setError] = useState("");
-  const load = () => api<ClassData>("/class").then(setD).catch((e) => setError(e.message));
-  useEffect(() => { load(); }, []);
-  if (error) return <p role="alert" className={card}>{error}</p>;
-  if (!d) return <p>Chargement…</p>;
-  return (
-    <div className="space-y-4">
-      <section className={card}>
-        <h2 className="text-xl font-bold">Lacunes collectives, {d.classe}</h2>
-        {Object.keys(d.gaps).length === 0 && <p>Aucune lacune détectée.</p>}
-        {Object.entries(d.gaps).map(([id, g]) => (
-          <div key={id} className="mt-3 border-t pt-3">
-            <p><b>{g.label}</b> : {g.students.length} élève(s)</p>
-            <p>Recommandation : manipulation visuelle, exemple résolu puis exercices progressifs.</p>
-            <button className="rounded-xl bg-blue-600 px-4 text-white" onClick={() => api(`/groups/${id}`, {}).then(load).catch((e) => setError(e.message))}>Créer le groupe de remédiation</button>
-            {d.groups[id] && <p className="text-green-700">Groupe enregistré : {d.groups[id].join(", ")}</p>}
-          </div>
-        ))}
-      </section>
-      {d.students.map((s) => (
-        <details key={s.id} className={card}>
-          <summary className="font-bold">{s.name} : {s.diagnostic ? `${s.progress} %` : "diagnostic non passé"}</summary>
-          <Bars p={s} />
-        </details>
-      ))}
-    </div>
-  );
+export function Teacher(){
+ const[d,setD]=useState<ClassData>();const[error,setError]=useState("");const[busy,setBusy]=useState<string[]>([]);
+ const load=()=>api<ClassData>("/class").then(setD).catch(e=>setError(e.message));useEffect(()=>{load();},[]);
+ async function createGroup(id:string){setBusy(x=>[...x,id]);try{await api("/groups/"+id,{});await load();}catch(e){setError((e as Error).message);}finally{setBusy(x=>x.filter(v=>v!==id));}}
+ if(error)return <p role="alert" className={card}>{error}</p>;if(!d)return <p className={card}>Chargement des données de classe…</p>;
+ const diagnosed=d.students.filter(s=>s.diagnostic).length;const gaps=Object.entries(d.gaps);
+ return <div className="space-y-5"><section className="rounded-3xl bg-gradient-to-r from-[#17105f] to-[#0879c9] p-6 text-white"><p className="text-xs font-bold uppercase tracking-widest text-cyan-200">Pilotage pédagogique</p><h2 className="mt-2 text-2xl font-extrabold">Vue d’ensemble de {d.classe}</h2><p className="mt-2 text-sm text-blue-100">Suivez les diagnostics, repérez les besoins et organisez la remédiation.</p></section>
+  <div className="grid gap-3 sm:grid-cols-3"><Stat label="Élèves" value={String(d.students.length)} detail="Profils dans la classe" icon="♙"/><Stat label="Diagnostics réalisés" value={String(diagnosed)} detail="Élèves avec résultat" icon="✓"/><Stat label="Notions à renforcer" value={String(gaps.length)} detail="Lacunes collectives" icon="◎"/></div>
+  <section className={card}><div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-widest text-blue-700">Analyse des besoins</p><h3 className="mt-1 text-lg font-bold">Lacunes collectives</h3></div><span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">{gaps.length} à examiner</span></div>
+   {!gaps.length?<p className="mt-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">Aucune lacune collective détectée dans les données disponibles.</p>:<div className="mt-3 divide-y">{gaps.map(([id,g])=><div key={id} className="py-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><h4 className="font-bold">{g.label}</h4><p className="mt-1 text-sm text-slate-500">{g.students.length} élève(s) concerné(s)</p><div className="mt-2 flex flex-wrap gap-1">{g.students.map(name=><span key={name} className="rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-600">{name}</span>)}</div></div><button disabled={busy.includes(id)} onClick={()=>createGroup(id)} className="rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy.includes(id)?"Création…":"Créer le groupe"}</button></div>{d.groups[id]&&<p className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">Groupe enregistré : {d.groups[id].join(", ")}</p>}<p className="mt-2 text-xs text-slate-500">Piste pédagogique à adapter : manipulation visuelle, exemple guidé, puis exercices progressifs.</p></div>)}</div>}
+  </section><section className={card}><h3 className="text-lg font-bold">Suivi individuel des élèves</h3><div className="mt-3 space-y-2">{d.students.map(s=><details key={s.id} className="rounded-xl border p-4"><summary className="cursor-pointer font-semibold">{s.name}<span className="float-right text-sm text-slate-500">{s.diagnostic?s.progress+"%":"Diagnostic à réaliser"}</span></summary><div className="mt-4 space-y-3">{s.diagnostic&&<p className="text-sm text-slate-600">Dernier résultat : {s.diagnostic.score}/{s.diagnostic.total} · {s.exercises} exercice(s) enregistré(s)</p>}<Skills p={s}/></div></details>)}</div></section>
+ </div>;
 }
