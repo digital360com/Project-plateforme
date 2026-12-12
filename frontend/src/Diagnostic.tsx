@@ -68,6 +68,26 @@ export default function Diagnostic() {
             <h2 className="font-bold">Résultat : {result.score} / {result.total}</h2>
             <Graph r={result} />
             <p>{result.roots.length ? "Lacune prioritaire probable (contour violet) : " + result.roots.map((s) => result.skills[s].label).join(", ") : "Aucune lacune confirmée."}</p>
+            <section className="rounded-2xl border border-blue-100 bg-blue-50 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-bold text-blue-950">Mon parcours personnalisé</h3>
+                <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-blue-800">{result.estimated_minutes} min estimées</span>
+              </div>
+              <p className="text-sm text-blue-900">{result.completion_message}</p>
+              {result.study_plan.length ? result.study_plan.map((step) => (
+                <article key={step.skill} className="rounded-xl border bg-white p-3 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <b>{step.step}. {step.title}</b>
+                    <span className="text-xs rounded-full bg-violet-100 px-2 py-1 text-violet-800">{step.priority === "prioritaire" ? "Priorité" : "Consolidation"} · {step.duration_minutes} min</span>
+                  </div>
+                  <p className="text-sm text-slate-600">Pourquoi ? {step.reason}</p>
+                  <p className="text-sm"><b>Objectif :</b> {step.objective}</p>
+                  {step.prerequisites.length > 0 && <p className="text-xs text-slate-500">Prérequis : {step.prerequisites.join(", ")}</p>}
+                  <ol className="list-decimal pl-5 text-sm text-slate-700">{step.activity_sequence.map((activity) => <li key={activity}>{activity}</li>)}</ol>
+                  <p className="text-xs text-emerald-800"><b>Réussite attendue :</b> {step.success_criteria}</p>
+                </article>
+              )) : <p className="text-sm text-slate-700">Tu peux poursuivre avec des exercices d'approfondissement.</p>}
+            </section>
             <ul>{Object.entries(result.skills).map(([id, s]) => (
               <li key={id}><b>{s.label}</b> : {s.status}, confiance {s.confidence}{s.errors.length > 0 && ` (${s.errors.join(", ")})`}</li>
             ))}</ul>
