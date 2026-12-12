@@ -14,20 +14,62 @@ export function useAccess() {
   return [a, set] as const;
 }
 
-const options = [["spaced", "Espacement augmenté"], ["readable", "Police plus lisible"], ["contrast", "Contraste renforcé"], ["autoRead", "Lire les questions automatiquement"], ["simple", "Affichage simplifié (sans décorations)"]] as const;
+const options = [["spaced", "Espacement augmenté entre les lettres et les lignes"], ["readable", "Police plus lisible"], ["contrast", "Contraste renforcé"], ["autoRead", "Lire les questions automatiquement"], ["simple", "Affichage simplifié (sans décorations)"]] as const;
 
 export default function Access({ a, set }: { a: Settings; set: (s: Settings) => void }) {
+  function listen() {
+    if (!("speechSynthesis" in window)) {
+      window.alert("La lecture audio n'est pas disponible sur ce navigateur.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const message = new SpeechSynthesisUtterance("Bienvenue dans ton espace d'apprentissage inclusif. Tu peux agrandir le texte, augmenter l'espacement, choisir une police lisible et écouter les consignes. Choisis les adaptations qui te facilitent l'apprentissage.");
+    message.lang = "fr-FR";
+    window.speechSynthesis.speak(message);
+  }
+
+  function stopListening() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+
   return (
-    <section className="space-y-2 rounded-2xl bg-white p-5 shadow">
-      <h2 className="text-xl font-bold">Mes adaptations</h2>
-      <p>Choisis ce qui t'aide. Aucun diagnostic n'est demandé.</p>
-      <label className="block">Taille du texte : {a.size} %
-        <input type="range" className="block w-full" min="90" max="150" step="10" value={a.size} onChange={(e) => set({ ...a, size: +e.target.value })} />
-      </label>
-      {options.map(([k, label]) => (
-        <label key={k} className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={a[k]} onChange={(e) => set({ ...a, [k]: e.target.checked })} />{label}</label>
-      ))}
-      <button className="rounded-xl bg-blue-600 px-4 text-white" onClick={() => set(defaults)}>Réinitialiser</button>
+    <section className="space-y-4 rounded-2xl bg-white p-5 shadow" aria-labelledby="inclusive-title">
+      <div className="rounded-xl bg-blue-50 p-4">
+        <p className="text-sm font-semibold uppercase tracking-wide text-blue-800">SCIENCE BOOST · INCLUSION</p>
+        <h2 id="inclusive-title" className="mt-1 text-2xl font-bold">Espace DYS & accessibilité</h2>
+        <p className="mt-2">Personnalise la présentation des cours et des exercices selon tes préférences. Tu peux activer une ou plusieurs adaptations, les modifier à tout moment ou les désactiver.</p>
+        <p className="mt-2 text-sm text-slate-600">Cet espace propose des aides à l'apprentissage ; il ne réalise aucun diagnostic médical.</p>
+      </div>
+
+      <div className="space-y-2 rounded-xl border p-4">
+        <h3 className="font-bold">1. Écouter les consignes</h3>
+        <p>Écoute un exemple de consigne pour découvrir l'aide audio.</p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="min-h-11 rounded-xl bg-blue-700 px-4 py-2 font-semibold text-white" onClick={listen}>▶ Écouter un exemple</button>
+          <button type="button" className="min-h-11 rounded-xl border px-4 py-2" onClick={stopListening}>■ Arrêter la lecture</button>
+        </div>
+      </div>
+
+      <div className="space-y-3 rounded-xl border p-4">
+        <h3 className="font-bold">2. Adapter l'affichage</h3>
+        <label className="block font-medium">Taille du texte : {a.size} %
+          <input aria-label="Taille du texte" type="range" className="mt-2 block w-full" min="90" max="150" step="10" value={a.size} onChange={(e) => set({ ...a, size: +e.target.value })} />
+        </label>
+        {options.map(([k, label]) => (
+          <label key={k} className="flex min-h-11 items-center gap-3">
+            <input type="checkbox" checked={a[k]} onChange={(e) => set({ ...a, [k]: e.target.checked })} />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
+
+      <div className="rounded-xl bg-slate-50 p-4">
+        <h3 className="font-bold">3. Aperçu de lecture</h3>
+        <p className="mt-2">Les sciences deviennent plus faciles à comprendre quand les informations sont présentées clairement, étape par étape.</p>
+        <p className="mt-2 text-sm text-slate-600">Les préférences d'affichage sont conservées sur cet appareil.</p>
+      </div>
+
+      <button type="button" className="min-h-11 rounded-xl border border-slate-300 px-4 py-2" onClick={() => { stopListening(); set(defaults); }}>Réinitialiser les adaptations</button>
     </section>
   );
 }
